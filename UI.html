@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>CRUD Assignment</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+      display: flex;
+      height: 100vh;
+      background: #f4f7fb;
+    }
+
+    /* Sidebar */
+    .sidebar {
+      width: 220px;
+      background: linear-gradient(180deg, #2c3e50, #34495e);
+      color: #fff;
+      padding: 20px;
+      box-shadow: 3px 0 10px rgba(0, 0, 0, 0.2);
+    }
+    .sidebar h2 {
+      font-size: 20px;
+      margin-bottom: 20px;
+      text-align: center;
+      color: #f1c40f;
+    }
+    .sidebar a {
+      display: block;
+      padding: 12px;
+      color: #ddd;
+      text-decoration: none;
+      border-radius: 8px;
+      font-weight: 500;
+      transition: all 0.3s ease;
+    }
+    .sidebar a:hover, .sidebar a.active {
+      background: #16a085;
+      color: #fff;
+      transform: scale(1.05);
+    }
+
+    /* Main content */
+    .main {
+      flex: 1;
+      padding: 25px;
+      overflow-y: auto;
+    }
+
+    h2 {
+      color: #2c3e50;
+    }
+
+    /* Table */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 20px;
+      border-radius: 10px;
+      overflow: hidden;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    }
+    th, td {
+      padding: 12px;
+      text-align: left;
+    }
+    thead {
+      background: linear-gradient(90deg, #4CAF50, #2ecc71);
+      color: #fff;
+    }
+    tbody tr:nth-child(even) {
+      background: #f2f2f2;
+    }
+    tbody tr:hover {
+      background: #eafaf1;
+    }
+
+    /* Buttons */
+    .action-btn {
+      cursor: pointer;
+      padding: 8px 14px;
+      border: none;
+      border-radius: 6px;
+      font-weight: bold;
+      transition: all 0.3s ease;
+      displ
+    }
+    .edit-btn {
+      background: linear-gradient(135deg, #4CAF50, #2ecc71);
+      color: #fff;
+      box-shadow: 0 4px 10px rgba(76, 175, 80, 0.4);
+    }
+    .edit-btn:hover {
+      transform: scale(1.08);
+      box-shadow: 0 6px 14px rgba(76, 175, 80, 0.6);
+    }
+    .delete-btn {
+      background: linear-gradient(135deg, #e74c3c, #c0392b);
+      color: #fff;
+      box-shadow: 0 4px 10px rgba(231, 76, 60, 0.4);
+    }
+    .delete-btn:hover {
+      transform: scale(1.08);
+      box-shadow: 0 6px 14px rgba(231, 76, 60, 0.6);
+    }
+    button[type="submit"] {
+      background: linear-gradient(135deg, #2980b9, #3498db);
+      color: #fff;
+      padding: 12px 20px;
+      border-radius: 8px;
+      font-size: 15px;
+      font-weight: bold;
+      cursor: pointer;
+      border: none;
+      margin-top: 15px;
+      box-shadow: 0 4px 12px rgba(52, 152, 219, 0.4);
+      transition: all 0.3s ease;
+    }
+    button[type="submit"]:hover {
+      transform: scale(1.05);
+      box-shadow: 0 6px 15px rgba(52, 152, 219, 0.6);
+    }
+
+    /* Form */
+    form {
+      max-width: 650px;
+    }
+    label {
+      display: block;
+      margin: 8px 0 4px;
+      font-weight: 600;
+      color: #34495e;
+    }
+    input, select {
+      width: 95%;
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid #ccc;
+      margin-bottom: 12px;
+      font-size: 14px;
+      transition: all 0.3s ease;
+    }
+    
+    select {
+     width: 100%;
+    }
+    input:focus, select:focus {
+      border-color: #3498db;
+      box-shadow: 0 0 8px rgba(52, 152, 219, 0.5);
+      outline: none;
+    }
+    select[multiple] {
+      height: 120px;
+    }
+
+    /* Blocks */
+    .block {
+      margin-top: 20px;
+      padding: 18px;
+      border-radius: 12px;
+      background: #fff;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+    }
+    .block h3 {
+      margin-top: 0;
+      color: #16a085;
+    }
+
+    /* JSON Output */
+    .json-output {
+      white-space: pre-wrap;
+      background: #ecf0f1;
+      padding: 15px;
+      margin-top: 20px;
+      border-radius: 8px;
+      font-family: monospace;
+      font-size: 13px;
+      box-shadow: inset 0 0 6px rgba(0,0,0,0.1);
+    }
+  </style>
+</head>
+<body>
+  <!-- Sidebar -->
+  <div class="sidebar">
+    <h2>Navigation</h2>
+    <a href="#" id="menu-company-list" class="active">Company List</a>
+    <a href="#" id="menu-new-company">New Company</a>
+  </div>
+
+  <!-- Main Content -->
+  <div class="main">
+    <!-- Company List -->
+    <div id="company-list-page">
+      <h2>Company List</h2>
+      <table id="company-table">
+        <thead>
+          <tr>
+            <th>Company Name</th>
+            <th>Email</th>
+            <th>Phone</th>
+            <th>Created At</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+
+    <!-- New Company Form -->
+    <div id="new-company-page" style="display:none;">
+      <h2 id="form-title">New Company</h2>
+      <form id="company-form">
+        <div class="block">
+          <h3>Company Basic Info</h3>
+          <label>Company Name*</label>
+          <input type="text" id="companyName" maxlength="50" required>
+          <label>Company Address</label>
+          <input type="text" id="companyAddress">
+          <label>Email*</label>
+          <input type="email" id="companyEmail" maxlength="100" required>
+          <label>Phone Number*</label>
+          <input type="text" id="companyPhone" maxlength="15" required>
+        </div>
+
+        <div class="block">
+          <h3>Employee Info</h3>
+          <label>Employee Name*</label>
+          <input type="text" id="empName" maxlength="25" required>
+          <label>Designation*</label>
+          <select id="empDesignation" required>
+            <option>Developer</option>
+            <option>Manager</option>
+            <option>System Admin</option>
+            <option>Team Lead</option>
+            <option>PM</option>
+          </select>
+          <label>Join Date*</label>
+          <input type="date" id="empJoinDate" required max="">
+          <label>Email*</label>
+          <input type="email" id="empEmail" maxlength="100" required>
+          <label>Phone Number*</label>
+          <input type="text" id="empPhone" maxlength="15" required>
+        </div>
+
+        <div class="block">
+          <h3>Skills Info</h3>
+          <label>Skill Set*</label>
+          <select multiple id="skills" required>
+            <option>Java</option>
+            <option>Angular</option>
+            <option>CSS</option>
+            <option>HTML</option>
+            <option>JavaScript</option>
+            <option>UI</option>
+            <option>SQL</option>
+            <option>React</option>
+            <option>PHP</option>
+            <option>GIT</option>
+            <option>AWS</option>
+            <option>Python</option>
+            <option>Django</option>
+            <option>C</option>
+            <option>C++</option>
+            <option>C#</option>
+            <option>Unity</option>
+            <option>R</option>
+            <option>AI</option>
+            <option>NLP</option>
+            <option>Photoshop</option>
+            <option>Node.js</option>
+          </select>
+          <label>Skill Rating (1-5)*</label>
+          <input type="number" id="skillRating" min="1" max="5" required>
+        </div>
+
+        <div class="block">
+          <h3>Education Info</h3>
+          <label>School/College Name*</label>
+          <input type="text" id="schoolName" maxlength="50" required>
+          <label>Course Name*</label>
+          <input type="text" id="courseName" maxlength="25" required>
+          <label>Completed Year*</label>
+          <input type="month" id="completedYear" required>
+        </div>
+
+        <button type="submit">Save</button>
+      </form>
+
+      <div id="json-output" class="json-output" style="display:none;"></div>
+    </div>
+  </div>
+
+  <script>
+    // Page switching
+    const menuCompanyList = document.getElementById("menu-company-list");
+    const menuNewCompany = document.getElementById("menu-new-company");
+    const companyListPage = document.getElementById("company-list-page");
+    const newCompanyPage = document.getElementById("new-company-page");
+    const formTitle = document.getElementById("form-title");
+
+    menuCompanyList.onclick = () => {
+      menuCompanyList.classList.add("active");
+      menuNewCompany.classList.remove("active");
+      companyListPage.style.display = "block";
+      newCompanyPage.style.display = "none";
+    };
+    menuNewCompany.onclick = () => {
+      menuNewCompany.classList.add("active");
+      menuCompanyList.classList.remove("active");
+      companyListPage.style.display = "none";
+      newCompanyPage.style.display = "block";
+      formTitle.textContent = "New Company";
+    };
+
+    // Company form handling
+    const companyForm = document.getElementById("company-form");
+    const companyTable = document.querySelector("#company-table tbody");
+    const jsonOutput = document.getElementById("json-output");
+
+    let editingRow = null;
+
+    companyForm.onsubmit = (e) => {
+      e.preventDefault();
+      const company = {
+        companyName: document.getElementById("companyName").value,
+        address: document.getElementById("companyAddress").value,
+        email: document.getElementById("companyEmail").value,
+        phoneNumber: document.getElementById("companyPhone").value,
+        createdAt: editingRow ? editingRow.dataset.createdAt : new Date().toLocaleString(),
+        empInfo: {
+          name: document.getElementById("empName").value,
+          designation: document.getElementById("empDesignation").value,
+          joinDate: document.getElementById("empJoinDate").value,
+          email: document.getElementById("empEmail").value,
+          phone: document.getElementById("empPhone").value
+        },
+        skillInfo: {
+          skillNames: Array.from(document.getElementById("skills").selectedOptions).map(o=>o.value),
+          rating: document.getElementById("skillRating").value
+        },
+        educationInfo: {
+          instituteName: document.getElementById("schoolName").value,
+          courseName: document.getElementById("courseName").value,
+          completedYear: document.getElementById("completedYear").value
+        }
+      };
+
+      if (editingRow) {
+        editingRow.cells[0].textContent = company.companyName;
+        editingRow.cells[1].textContent = company.email;
+        editingRow.cells[2].textContent = company.phoneNumber;
+        editingRow.cells[3].textContent = company.createdAt;
+        editingRow.dataset.company = JSON.stringify(company);
+
+        alert("Company updated successfully!");
+        companyForm.reset();
+        editingRow = null;
+        formTitle.textContent = "New Company";
+        menuCompanyList.click();
+      } else {
+        const row = document.createElement("tr");
+        row.innerHTML = `
+          <td>${company.companyName}</td>
+          <td>${company.email}</td>
+          <td>${company.phoneNumber}</td>
+          <td>${company.createdAt}</td>
+          <td>
+            <button class="action-btn edit-btn">Edit</button>
+            <button class="action-btn delete-btn">Delete</button>
+          </td>
+        `;
+        row.dataset.company = JSON.stringify(company);
+        row.dataset.createdAt = company.createdAt;
+        companyTable.appendChild(row);
+
+        row.querySelector(".delete-btn").onclick = () => {
+          if (confirm("Are you sure you want to delete?")) {
+            row.remove();
+          }
+        };
+        row.querySelector(".edit-btn").onclick = () => {
+          const data = JSON.parse(row.dataset.company);
+          editingRow = row;
+          menuNewCompany.click();
+          formTitle.textContent = "Edit Company";
+
+          document.getElementById("companyName").value = data.companyName;
+          document.getElementById("companyAddress").value = data.address;
+          document.getElementById("companyEmail").value = data.email;
+          document.getElementById("companyPhone").value = data.phoneNumber;
+          document.getElementById("empName").value = data.empInfo.name;
+          document.getElementById("empDesignation").value = data.empInfo.designation;
+          document.getElementById("empJoinDate").value = data.empInfo.joinDate;
+          document.getElementById("empEmail").value = data.empInfo.email;
+          document.getElementById("empPhone").value = data.empInfo.phone;
+
+          const skillsSelect = document.getElementById("skills");
+          Array.from(skillsSelect.options).forEach(opt => {
+            opt.selected = data.skillInfo.skillNames.includes(opt.value);
+          });
+          document.getElementById("skillRating").value = data.skillInfo.rating;
+          document.getElementById("schoolName").value = data.educationInfo.instituteName;
+          document.getElementById("courseName").value = data.educationInfo.courseName;
+          document.getElementById("completedYear").value = data.educationInfo.completedYear;
+        };
+
+        alert("Company added successfully!");
+        companyForm.reset();
+      }
+
+      jsonOutput.style.display = "block";
+      jsonOutput.textContent = JSON.stringify(company, null, 2);
+    };
+
+    document.getElementById("empJoinDate").max = new Date().toISOString().split("T")[0];
+  </script>
+</body>
+</html>
